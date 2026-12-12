@@ -11,7 +11,7 @@ const ManageSettings = () => {
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (newPassword.length < 6) {
       setStatus({ type: 'error', message: 'Password must be at least 6 characters long' });
       return;
@@ -38,22 +38,22 @@ const ManageSettings = () => {
   return (
     <div className="max-w-2xl animate-fade-in">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white font-[Poppins]">Admin Settings</h1>
-        <p className="text-slate-400">Manage your administrative access and security</p>
+        <h1 className="text-3xl font-extrabold text-ink font-heading">Admin Settings</h1>
+        <p className="text-ink-muted">Manage your administrative access and security</p>
       </div>
 
       <div className="grid gap-6">
         {/* Security Info Card */}
-        <div className="glass p-6 rounded-2xl border-l-4 border-electric/50">
+        <div className="card-surface p-6 rounded-2xl border-l-4 border-l-brand">
           <div className="flex gap-4">
-            <div className="w-12 h-12 bg-electric/10 rounded-xl flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-6 h-6 text-electric" />
+            <div className="w-12 h-12 bg-brand/10 rounded-xl flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-6 h-6 text-brand" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-white mb-1">Access Security</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Your admin password is now stored securely in Firebase Firestore. 
-                This ensures that your changes sync across all devices instantly. 
+              <h3 className="text-lg font-bold text-ink mb-1">Access Security</h3>
+              <p className="text-sm text-ink-muted leading-relaxed">
+                Your admin password is now stored securely in Firebase Firestore.
+                This ensures that your changes sync across all devices instantly.
                 Keep your password safe as it provides full control over your portfolio content.
               </p>
             </div>
@@ -61,32 +61,32 @@ const ManageSettings = () => {
         </div>
 
         {/* Change Password Form */}
-        <div className="glass p-8 rounded-2xl">
+        <div className="card-surface p-8 rounded-2xl">
           <div className="flex items-center gap-3 mb-6">
-            <Lock className="w-5 h-5 text-electric" />
-            <h2 className="text-xl font-bold text-white">Change Admin Password</h2>
+            <Lock className="w-5 h-5 text-brand" />
+            <h2 className="text-xl font-bold text-ink font-heading">Change Admin Password</h2>
           </div>
 
           <form onSubmit={handleUpdatePassword} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">New Password</label>
+                <label className="block text-sm font-semibold text-ink mb-2">New Password</label>
                 <input
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full bg-navy-800 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-electric transition-colors"
+                  className="w-full bg-canvas border border-border-warm rounded-xl px-4 py-3 text-ink focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-colors"
                   placeholder="••••••••"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Confirm New Password</label>
+                <label className="block text-sm font-semibold text-ink mb-2">Confirm New Password</label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full bg-navy-800 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-electric transition-colors"
+                  className="w-full bg-canvas border border-border-warm rounded-xl px-4 py-3 text-ink focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-colors"
                   placeholder="••••••••"
                   required
                 />
@@ -95,17 +95,19 @@ const ManageSettings = () => {
 
             {status.type && (
               <div className={`p-4 rounded-xl flex items-center gap-3 ${
-                status.type === 'success' ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'
+                status.type === 'success'
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                  : 'bg-red-50 text-red-700 border border-red-200'
               }`}>
                 {status.type === 'success' ? <Check className="w-5 h-5 shrink-0" /> : <AlertTriangle className="w-5 h-5 shrink-0" />}
-                <p className="text-sm">{status.message}</p>
+                <p className="text-sm font-medium">{status.message}</p>
               </div>
             )}
 
             <button
               type="submit"
               disabled={isLoading}
-              className="bg-electric hover:bg-electric/90 text-white font-bold py-3 px-8 rounded-xl transition-all hover-lift disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="bg-brand hover:bg-brand-hover text-white font-bold py-3 px-8 rounded-xl shadow-md shadow-brand/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
             >
               {isLoading ? (
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -118,10 +120,10 @@ const ManageSettings = () => {
         </div>
 
         {/* Warning Card */}
-        <div className="bg-orange-500/5 border border-orange-500/20 p-4 rounded-xl">
-          <p className="text-xs text-orange-400 flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            Warning: Changing your password will affect all devices currently logged in. 
+        <div className="bg-amber-50 border border-amber-200 p-4 rounded-xl">
+          <p className="text-xs text-amber-800 flex items-start gap-2 font-medium">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-warm" />
+            Warning: Changing your password will affect all devices currently logged in.
             If you forget your password, you will need to manually update the 'settings' document in your Firebase Console.
           </p>
         </div>

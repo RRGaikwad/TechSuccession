@@ -1,23 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy-950: #050510;
-  --color-navy-900: #0a0a1a;
-  --color-navy-800: #0f0f2e;
-  --color-navy-700: #151542;
-  --color-navy-600: #1e1e5a;
-  --color-electric: #3b82f6;
-  --color-electric-light: #60a5fa;
-  --color-electric-dark: #2563eb;
-  --color-accent-purple: #8b5cf6;
-  --color-accent-cyan: #06b6d4;
-  --font-heading: 'Poppins', sans-serif;
+  --color-canvas: #FAF9F6;
+  --color-sand: #F2EFE9;
+  --color-surface: #FFFFFF;
+  --color-border-warm: #E6E2DA;
+  --color-ink: #14181F;
+  --color-ink-muted: #4B5563;
+  --color-ink-subtle: #6B7280;
+  --color-brand: #0F766E;
+  --color-brand-hover: #0D5E57;
+  --color-brand-light: #14B8A6;
+  --color-amber-warm: #D97706;
+  --color-amber-hover: #B45309;
+
+  /* Compatibility aliases for dynamic Firestore items */
+  --color-electric: #0F766E;
+  --color-electric-light: #14B8A6;
+  --color-electric-dark: #0D5E57;
+  --color-accent-purple: #115E59;
+  --color-accent-cyan: #D97706;
+
+  --font-heading: 'Plus Jakarta Sans', sans-serif;
   --font-body: 'Inter', sans-serif;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #3b82f6 #0a0a1a;
+  scrollbar-color: #CBD5E1 #FAF9F6;
 }
 
 html {
@@ -26,52 +36,63 @@ html {
 
 body {
   font-family: 'Inter', sans-serif;
-  background-color: #0a0a1a;
-  color: #e2e8f0;
+  background-color: #FAF9F6;
+  color: #14181F;
   overflow-x: hidden;
 }
 
+.font-heading {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.card-surface {
+  background: #FFFFFF;
+  border: 1px solid #E6E2DA;
+  box-shadow: 0 1px 3px rgba(20, 24, 31, 0.04), 0 10px 28px -10px rgba(20, 24, 31, 0.07);
+}
+
+.nav-glass {
+  background: rgba(250, 249, 246, 0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid #E6E2DA;
+  box-shadow: 0 4px 20px -6px rgba(20, 24, 31, 0.06);
+}
+
+.pill-badge {
+  background: rgba(15, 118, 110, 0.08);
+  border: 1px solid rgba(15, 118, 110, 0.18);
+}
+
+.pill-amber {
+  background: rgba(217, 119, 6, 0.1);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+}
+
+/* Legacy utility wrappers kept safe for light theme */
 .glass {
-  background: rgba(15, 15, 46, 0.6);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(59, 130, 246, 0.15);
+  background: #FFFFFF;
+  border: 1px solid #E6E2DA;
+  box-shadow: 0 1px 3px rgba(20, 24, 31, 0.04), 0 10px 28px -10px rgba(20, 24, 31, 0.07);
 }
 
 .glass-light {
-  background: rgba(59, 130, 246, 0.05);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(59, 130, 246, 0.1);
+  background: rgba(15, 118, 110, 0.07);
+  border: 1px solid rgba(15, 118, 110, 0.16);
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6, #06b6d4);
+  background: linear-gradient(135deg, #0F766E 0%, #0D9488 60%, #D97706 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-.gradient-border {
-  position: relative;
-}
-
-.gradient-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-
 .glow {
-  box-shadow: 0 0 30px rgba(59, 130, 246, 0.15), 0 0 60px rgba(139, 92, 246, 0.1);
+  box-shadow: 0 10px 30px -8px rgba(15, 118, 110, 0.16), 0 4px 12px -4px rgba(20, 24, 31, 0.06);
 }
 
 .glow-strong {
-  box-shadow: 0 0 40px rgba(59, 130, 246, 0.3), 0 0 80px rgba(139, 92, 246, 0.15);
+  box-shadow: 0 24px 60px -15px rgba(20, 24, 31, 0.18), 0 8px 24px -8px rgba(15, 118, 110, 0.14);
 }
 
 .animate-float {
@@ -80,7 +101,7 @@ body {
 
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
+  50% { transform: translateY(-12px); }
 }
 
 .animate-pulse-slow {
@@ -93,12 +114,12 @@ body {
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.8s ease-out forwards;
+  animation: fadeIn 0.7s ease-out forwards;
   opacity: 0;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(30px); }
+  from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -108,24 +129,25 @@ body {
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(50px); }
+  from { opacity: 0; transform: translateY(36px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .hover-lift {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .hover-lift:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 60px rgba(59, 130, 246, 0.2);
+  transform: translateY(-5px);
+  box-shadow: 0 18px 40px -12px rgba(20, 24, 31, 0.12), 0 4px 14px -4px rgba(15, 118, 110, 0.1);
+  border-color: rgba(15, 118, 110, 0.3);
 }
 
 .bg-grid {
-  background-image: 
-    linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
+  background-image:
+    linear-gradient(rgba(20, 24, 31, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 24, 31, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
 .whatsapp-pulse {

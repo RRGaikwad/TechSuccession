@@ -13,16 +13,16 @@ const industries = [
 
 export default function Industries() {
   return (
-    <section className="py-20 md:py-28 relative bg-navy-800/30">
+    <section className="py-20 md:py-28 relative bg-sand border-y border-border-warm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <span className="inline-block px-4 py-1.5 rounded-full glass-light text-electric text-sm font-semibold mb-4">
+          <span className="inline-block px-4 py-1.5 rounded-full pill-badge text-brand text-sm font-semibold mb-4">
             Industries We Serve
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-[Poppins] text-white mb-4">
-            Built For <span className="gradient-text">Your Industry</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading text-ink mb-4 tracking-tight">
+            Built For <span className="text-brand">Your Industry</span>
           </h2>
-          <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+          <p className="text-ink-muted text-lg max-w-2xl mx-auto">
             Custom software built specifically for your business workflow. We understand your challenges.
           </p>
         </div>
@@ -32,15 +32,15 @@ export default function Industries() {
             <a
               key={industry.name}
               href="#contact"
-              className="group glass rounded-2xl p-5 md:p-6 text-center hover-lift cursor-pointer"
+              className="group card-surface rounded-2xl p-5 md:p-6 text-center hover-lift cursor-pointer"
             >
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-electric/10 flex items-center justify-center mb-4 group-hover:bg-electric/20 transition-colors">
-                <industry.icon className="w-7 h-7 text-electric" />
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-brand/10 flex items-center justify-center mb-4 group-hover:bg-brand group-hover:text-white text-brand transition-colors">
+                <industry.icon className="w-7 h-7" />
               </div>
-              <h3 className="font-bold text-white font-[Poppins] mb-1 text-sm md:text-base">
+              <h3 className="font-bold text-ink font-heading mb-1 text-sm md:text-base">
                 {industry.name}
               </h3>
-              <p className="text-xs md:text-sm text-slate-400 leading-relaxed">
+              <p className="text-xs md:text-sm text-ink-muted leading-relaxed">
                 {industry.desc}
               </p>
             </a>

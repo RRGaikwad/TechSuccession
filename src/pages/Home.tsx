@@ -15,7 +15,7 @@ import WhatsAppButton from '../components/WhatsAppButton';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-navy-900 text-slate-200 overflow-x-hidden">
+    <div className="min-h-screen bg-canvas text-ink overflow-x-hidden">
       <Navbar />
       <Hero />
       <TrustBar />
