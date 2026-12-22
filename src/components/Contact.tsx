@@ -44,10 +44,16 @@ export default function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    trackEvent('form_submit', { label: `Requirement Form - ${formData.business}` });
-    const message = `Hi! I'm ${formData.name} from ${formData.business}.\n\nRequirement: ${formData.requirement}\nBudget: ${formData.budget}`;
+    if (submitted) return;
+    const cleanName = formData.name.trim().slice(0, 80);
+    const cleanBusiness = formData.business.trim().slice(0, 100);
+    const cleanReq = formData.requirement.trim().slice(0, 1000);
+    if (!cleanName || !cleanBusiness || !cleanReq) return;
+
+    trackEvent('form_submit', { label: `Requirement Form - ${cleanBusiness}` });
+    const message = `Hi! I'm ${cleanName} from ${cleanBusiness}.\n\nRequirement: ${cleanReq}\nBudget: ${formData.budget || 'Not specified'}`;
     const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/91${contactInfo.whatsapp}?text=${encoded}`, '_blank');
+    window.open(`https://wa.me/91${contactInfo.whatsapp}?text=${encoded}`, '_blank', 'noopener,noreferrer');
     setSubmitted(true);
     setTimeout(() => setSubmitted(false), 3000);
   };
@@ -96,6 +102,7 @@ export default function Contact() {
                         type="text"
                         name="name"
                         required
+                        maxLength={80}
                         value={formData.name}
                         onChange={handleChange}
                         className="w-full px-4 py-3 bg-canvas border border-border-warm rounded-xl text-ink placeholder-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all"
@@ -108,6 +115,7 @@ export default function Contact() {
                         type="text"
                         name="business"
                         required
+                        maxLength={100}
                         value={formData.business}
                         onChange={handleChange}
                         className="w-full px-4 py-3 bg-canvas border border-border-warm rounded-xl text-ink placeholder-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all"
@@ -121,6 +129,7 @@ export default function Contact() {
                     <textarea
                       name="requirement"
                       required
+                      maxLength={1000}
                       rows={4}
                       value={formData.requirement}
                       onChange={handleChange}

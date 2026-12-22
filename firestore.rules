@@ -1,0 +1,22 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      // Replace YOUR_ADMIN_UID with the User UID from Firebase Console -> Authentication -> Users
+      // (Also visible inside the Admin Portal -> Settings once signed in)
+      return request.auth != null && request.auth.uid == "YOUR_ADMIN_UID";
+    }
+
+    // Public portfolio documents: read-only for visitors, write-only for verified admin
+    match /portfolio/{docId} {
+      allow read: if docId in ['projects', 'services', 'testimonials', 'pricing', 'faq', 'contact'];
+      allow write: if isAdmin() && docId in ['projects', 'services', 'testimonials', 'pricing', 'faq', 'contact'];
+    }
+
+    // Deny all other collections and documents (including legacy portfolio/settings)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,16 +1,10 @@
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { trackEvent } from '../firebase';
+import { getSafeExternalUrl, getSafeImageUrl } from '../utils/url';
 
 export default function Projects() {
   const { projects } = usePortfolio();
-
-  const formatUrl = (url: string) => {
-    if (!url) return null;
-    if (url === '#') return '#contact';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    return `https://${url}`;
-  };
 
   return (
     <section id="projects" className="py-20 md:py-28 relative bg-canvas">
@@ -29,7 +23,8 @@ export default function Projects() {
 
         <div className="space-y-10">
           {projects.map((project, index) => {
-            const demoUrl = formatUrl(project.demoLink || '');
+            const demoUrl = getSafeExternalUrl(project.demoLink);
+            const imageUrl = getSafeImageUrl(project.image);
             const isExternalDemo = demoUrl ? demoUrl.startsWith('http') : false;
 
             return (
@@ -40,11 +35,13 @@ export default function Projects() {
                 <div className="grid lg:grid-cols-2 gap-0">
                   {/* Image */}
                   <div className={`relative overflow-hidden min-h-[280px] lg:min-h-full bg-sand ${index % 2 === 1 ? 'lg:order-2' : ''}`}>
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+                    {imageUrl && (
+                      <img
+                        src={imageUrl}
+                        alt={project.title}
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    )}
                   </div>
 
                   {/* Content */}

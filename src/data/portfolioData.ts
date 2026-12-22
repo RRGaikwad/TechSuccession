@@ -1,7 +1,4 @@
 import { LucideIcon, Globe, Smartphone, AppWindow, Bot, BarChart3 } from 'lucide-react';
-import printShopImg from '../assets/images/print-shop.png';
-import restaurantAppImg from '../assets/images/restaurant-app.png';
-import coachingAppImg from '../assets/images/coaching-app.png';
 
 export interface Project {
   id: string;
@@ -55,7 +52,7 @@ export const initialProjects: Project[] = [
   {
     id: '1',
     title: 'Print Shop Management System',
-    image: printShopImg,
+    image: '/images/print-shop.png',
     problem: 'Print shops struggle with order tracking, billing, and customer management using manual registers.',
     features: ['Order tracking dashboard', 'Automated billing', 'Status updates via WhatsApp', 'Customer database'],
     tech: ['React', 'Firebase', 'Tailwind CSS', 'Node.js'],
@@ -65,7 +62,7 @@ export const initialProjects: Project[] = [
   {
     id: '2',
     title: 'Restaurant Ordering App',
-    image: restaurantAppImg,
+    image: '/images/restaurant-app.png',
     problem: 'Restaurants need digital menus and ordering systems to reduce wait times and increase efficiency.',
     features: ['QR code menu', 'Online ordering system', 'Kitchen display dashboard', 'Payment integration'],
     tech: ['React Native', 'Firebase', 'Stripe', 'PWA'],
@@ -75,7 +72,7 @@ export const initialProjects: Project[] = [
   {
     id: '3',
     title: 'Coaching Class App',
-    image: coachingAppImg,
+    image: '/images/coaching-app.png',
     problem: 'Coaching institutes need a centralized system for attendance, fees, and student communication.',
     features: ['Attendance tracking', 'Fees management', 'Student/Parent login', 'Performance reports'],
     tech: ['Flutter', 'Firebase', 'Cloud Functions', 'PWA'],
