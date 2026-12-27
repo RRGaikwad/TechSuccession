@@ -1,55 +1,48 @@
-import { Star, Quote } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { Section } from './ui/Section';
 
 export default function Testimonials() {
   const { testimonials } = usePortfolio();
+  const verifiedTestimonials = testimonials.filter((item) => item.verified === true);
+
+  if (verifiedTestimonials.length === 0) {
+    return null;
+  }
 
   return (
-    <section className="py-20 md:py-28 relative bg-canvas">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <span className="inline-block px-4 py-1.5 rounded-full pill-badge text-brand text-sm font-semibold mb-4">
-            Testimonials
-          </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading text-ink mb-4 tracking-tight">
-            What Our <span className="text-brand">Clients Say</span>
-          </h2>
-          <p className="text-ink-muted text-lg max-w-2xl mx-auto">
-            Real feedback from business owners who trusted us with their digital transformation.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-6">
-          {testimonials.map((testimonial) => (
-            <div key={testimonial.id || testimonial.name} className="card-surface rounded-2xl p-6 md:p-8 hover-lift flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-1 mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 text-amber-warm fill-amber-warm" />
-                  ))}
-                </div>
-
-                <div className="relative mb-6">
-                  <Quote className="absolute -top-1 -left-1 w-7 h-7 text-brand/20" />
-                  <p className="text-ink-muted leading-relaxed pl-7 italic">
-                    "{testimonial.content}"
-                  </p>
-                </div>
+    <Section
+      id="testimonials"
+      label="Client feedback"
+      title="What business owners say."
+    >
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {verifiedTestimonials.map((item) => (
+          <blockquote
+            key={item.id}
+            className="bg-surface border border-line rounded-lg p-6 flex flex-col justify-between gap-6"
+          >
+            <p className="text-base text-ink leading-relaxed">
+              "{item.content}"
+            </p>
+            <footer className="pt-4 border-t border-line flex items-center gap-3">
+              <div
+                aria-hidden="true"
+                className="w-10 h-10 rounded-md bg-ink text-paper font-mono text-xs font-medium flex items-center justify-center shrink-0"
+              >
+                {item.avatar || item.name.slice(0, 2).toUpperCase()}
               </div>
-
-              <div className="flex items-center gap-3 pt-4 border-t border-border-warm">
-                <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center text-white font-bold text-sm">
-                  {testimonial.avatar}
-                </div>
-                <div>
-                  <div className="font-bold text-ink">{testimonial.name}</div>
-                  <div className="text-sm text-ink-subtle">{testimonial.role}</div>
-                </div>
+              <div className="min-w-0">
+                <p className="font-heading text-sm font-semibold text-ink truncate">
+                  {item.name}
+                </p>
+                {item.role && (
+                  <p className="text-xs text-grey truncate">{item.role}</p>
+                )}
               </div>
-            </div>
-          ))}
-        </div>
+            </footer>
+          </blockquote>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }

@@ -9,7 +9,10 @@ const PageTracker = () => {
   const location = useLocation();
 
   useEffect(() => {
-    trackEvent('page_view', { page_path: location.pathname });
+    const id = window.setTimeout(() => {
+      trackEvent('page_view', { page_path: location.pathname });
+    }, 1500);
+    return () => window.clearTimeout(id);
   }, [location]);
 
   return null;

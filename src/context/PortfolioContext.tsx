@@ -26,6 +26,8 @@ interface PortfolioContextType {
   isLoading: boolean;
 }
 
+const PORTFOLIO_DOC_IDS = ['projects', 'services', 'testimonials', 'contact', 'pricing', 'faq'] as const;
+
 const PortfolioContext = createContext<PortfolioContextType | undefined>(undefined);
 
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -39,6 +41,14 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   // Read-only real-time sync with Firestore (all writes happen exclusively in the separate Admin app)
   useEffect(() => {
+    const settledDocs = new Set<string>();
+    const markSettled = (docId: string) => {
+      settledDocs.add(docId);
+      if (settledDocs.size >= PORTFOLIO_DOC_IDS.length) {
+        setIsLoading(false);
+      }
+    };
+
     const unsubscribers: (() => void)[] = [];
 
     const setupReadListener = <T,>(
@@ -60,10 +70,12 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           } else {
             setter(initialData);
           }
+          markSettled(docId);
         },
         (error) => {
+          // Keep current state on transient errors instead of overwriting live data with fallbacks
           console.error(`Error fetching ${docId}:`, error);
-          setter(initialData);
+          markSettled(docId);
         }
       );
       unsubscribers.push(unsub);
@@ -75,8 +87,6 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setupReadListener('contact', setContactInfo, initialContactInfo, false);
     setupReadListener('pricing', setPricingPlans, initialPricingPlans, true);
     setupReadListener('faq', setFaqs, initialFAQs, true);
-
-    setIsLoading(false);
 
     return () => unsubscribers.forEach((unsub) => unsub());
   }, []);

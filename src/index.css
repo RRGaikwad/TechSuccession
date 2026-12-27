@@ -1,161 +1,79 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #FAF9F6;
-  --color-sand: #F2EFE9;
+  /* TechSuccession studio palette */
+  --color-ink: #0B1020;
+  --color-paper: #F6F6F2;
   --color-surface: #FFFFFF;
-  --color-border-warm: #E6E2DA;
-  --color-ink: #14181F;
-  --color-ink-muted: #4B5563;
-  --color-ink-subtle: #6B7280;
-  --color-brand: #0F766E;
-  --color-brand-hover: #0D5E57;
-  --color-brand-light: #14B8A6;
-  --color-amber-warm: #D97706;
-  --color-amber-hover: #B45309;
+  --color-cobalt: #2451FF;
+  --color-cobalt-hover: #1B3FD1;
+  --color-grey: #5C6272;
+  --color-line: #DCDDD6;
+  --color-whatsapp: #12803F;
+  --color-whatsapp-hover: #0E6933;
 
-  /* Compatibility aliases for dynamic Firestore items */
-  --color-electric: #0F766E;
-  --color-electric-light: #14B8A6;
-  --color-electric-dark: #0D5E57;
-  --color-accent-purple: #115E59;
-  --color-accent-cyan: #D97706;
-
-  --font-heading: 'Plus Jakarta Sans', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  /* Typography */
+  --font-heading: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #CBD5E1 #FAF9F6;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+/* Motion utilities (transform & opacity only, 150-300ms) */
+.slide-panel {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
 }
 
-body {
-  font-family: 'Inter', sans-serif;
-  background-color: #FAF9F6;
-  color: #14181F;
-  overflow-x: hidden;
+.reveal-section {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
 }
 
-.font-heading {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-}
-
-.card-surface {
-  background: #FFFFFF;
-  border: 1px solid #E6E2DA;
-  box-shadow: 0 1px 3px rgba(20, 24, 31, 0.04), 0 10px 28px -10px rgba(20, 24, 31, 0.07);
-}
-
-.nav-glass {
-  background: rgba(250, 249, 246, 0.92);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid #E6E2DA;
-  box-shadow: 0 4px 20px -6px rgba(20, 24, 31, 0.06);
-}
-
-.pill-badge {
-  background: rgba(15, 118, 110, 0.08);
-  border: 1px solid rgba(15, 118, 110, 0.18);
-}
-
-.pill-amber {
-  background: rgba(217, 119, 6, 0.1);
-  border: 1px solid rgba(217, 119, 6, 0.25);
-}
-
-/* Legacy utility wrappers kept safe for light theme */
-.glass {
-  background: #FFFFFF;
-  border: 1px solid #E6E2DA;
-  box-shadow: 0 1px 3px rgba(20, 24, 31, 0.04), 0 10px 28px -10px rgba(20, 24, 31, 0.07);
-}
-
-.glass-light {
-  background: rgba(15, 118, 110, 0.07);
-  border: 1px solid rgba(15, 118, 110, 0.16);
-}
-
-.gradient-text {
-  background: linear-gradient(135deg, #0F766E 0%, #0D9488 60%, #D97706 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.glow {
-  box-shadow: 0 10px 30px -8px rgba(15, 118, 110, 0.16), 0 4px 12px -4px rgba(20, 24, 31, 0.06);
-}
-
-.glow-strong {
-  box-shadow: 0 24px 60px -15px rgba(20, 24, 31, 0.18), 0 8px 24px -8px rgba(15, 118, 110, 0.14);
-}
-
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-12px); }
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 4s ease-in-out infinite;
-}
-
-@keyframes pulse-slow {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.8; }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.7s ease-out forwards;
+.reveal-hidden {
   opacity: 0;
+  transform: translateY(10px);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.animate-slide-up {
-  animation: slideUp 0.6s ease-out forwards;
-  opacity: 0;
-}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(36px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.hover-lift {
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-
-.hover-lift:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 18px 40px -12px rgba(20, 24, 31, 0.12), 0 4px 14px -4px rgba(15, 118, 110, 0.1);
-  border-color: rgba(15, 118, 110, 0.3);
-}
-
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(20, 24, 31, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(20, 24, 31, 0.035) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-
-.whatsapp-pulse {
-  animation: whatsapp-pulse 2s infinite;
-}
-
-@keyframes whatsapp-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); }
-  70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

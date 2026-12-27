@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getAnalytics, logEvent } from "firebase/analytics";
+import type { Analytics } from "firebase/analytics";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCYjZ32Sdo_RFW0rc6krVpnJJSmkbTkoys",
@@ -14,10 +14,28 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
-export const analytics = typeof window !== 'undefined' ? getAnalytics(app) : null;
 
-export const trackEvent = (eventName: string, params?: object) => {
-  if (analytics) {
-    logEvent(analytics, eventName, params);
+let analyticsInstance: Analytics | null = null;
+let analyticsLoading: Promise<Analytics | null> | null = null;
+
+const getAnalyticsLazy = async (): Promise<Analytics | null> => {
+  if (typeof window === 'undefined') return null;
+  if (analyticsInstance) return analyticsInstance;
+  if (!analyticsLoading) {
+    analyticsLoading = import('firebase/analytics')
+      .then(({ getAnalytics }) => {
+        analyticsInstance = getAnalytics(app);
+        return analyticsInstance;
+      })
+      .catch(() => null);
   }
+  return analyticsLoading;
+};
+
+export const trackEvent = (eventName: string, params?: Record<string, unknown>) => {
+  void getAnalyticsLazy().then(async (instance) => {
+    if (!instance) return;
+    const { logEvent } = await import('firebase/analytics');
+    logEvent(instance, eventName, params);
+  });
 };
