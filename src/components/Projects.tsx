@@ -1,13 +1,20 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink, Images } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { trackEvent } from '../firebase';
 import { getSafeExternalUrl, getSafeImageUrl } from '../utils/url';
 import { Section } from './ui/Section';
 import { Button } from './ui/Button';
+import GalleryModal from './GalleryModal';
 
 interface ProjectsProps {
   onDiscussProject?: (projectTitle: string) => void;
+}
+
+interface GalleryState {
+  title: string;
+  images: string[];
+  initialIndex: number;
 }
 
 export default function Projects({ onDiscussProject }: ProjectsProps) {
@@ -15,6 +22,20 @@ export default function Projects({ onDiscussProject }: ProjectsProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const [openGallery, setOpenGallery] = useState<GalleryState | null>(null);
+
+  const getValidGallery = (projectId: string, primary?: string, list?: string[]): string[] => {
+    const raw = Array.isArray(list) ? list : [];
+    const combined = primary ? [primary, ...raw.filter((u) => u !== primary)] : raw;
+    const valid: string[] = [];
+    for (const item of combined) {
+      const safe = getSafeImageUrl(item);
+      if (safe && !brokenImages[`${projectId}:${safe}`] && !valid.includes(safe)) {
+        valid.push(safe);
+      }
+    }
+    return valid;
+  };
 
   const scrollToSlide = (index: number) => {
     const clamped = Math.max(0, Math.min(projects.length - 1, index));
@@ -55,7 +76,7 @@ export default function Projects({ onDiscussProject }: ProjectsProps) {
       id="projects"
       label="Selected work"
       title="Software built for real counters, kitchens and classrooms."
-      description="Each project starts with a specific operational bottleneck. Where a live demo URL is available, you can open it directly."
+      description="Each project starts with a specific operational bottleneck. Click any screenshot to inspect the full gallery."
     >
       {/* Mobile swipe controls */}
       {projects.length > 1 && (
@@ -95,8 +116,8 @@ export default function Projects({ onDiscussProject }: ProjectsProps) {
         {projects.map((project, index) => {
           const demoUrl = getSafeExternalUrl(project.demoLink);
           const hasWorkingDemo = Boolean(demoUrl && demoUrl.startsWith('http'));
-          const imageUrl = getSafeImageUrl(project.image);
-          const showImage = Boolean(imageUrl && !brokenImages[project.id]);
+          const galleryImages = getValidGallery(project.id, project.image, project.images);
+          const coverUrl = galleryImages[0] || null;
           const orderNum = String(index + 1).padStart(2, '0');
 
           return (
@@ -105,23 +126,50 @@ export default function Projects({ onDiscussProject }: ProjectsProps) {
               className="w-[88vw] max-w-[440px] md:w-full md:max-w-none shrink-0 snap-start bg-surface border border-line rounded-lg overflow-hidden"
             >
               <div className="grid grid-cols-1 lg:grid-cols-12">
-                {/* Screenshot / Placeholder */}
-                <div className="lg:col-span-5 bg-paper border-b lg:border-b-0 lg:border-r border-line flex items-center justify-center min-h-[220px] sm:min-h-[260px] relative overflow-hidden">
-                  {showImage ? (
-                    <img
-                      src={imageUrl!}
-                      alt={`${project.title} screenshot`}
-                      width={800}
-                      height={520}
-                      loading="lazy"
-                      decoding="async"
-                      onError={() =>
-                        setBrokenImages((prev) => ({ ...prev, [project.id]: true }))
-                      }
-                      className="w-full h-full object-cover aspect-[16/10]"
-                    />
+                {/* Screenshot / Gallery Trigger — fits any aspect ratio smoothly */}
+                <div className="lg:col-span-5 bg-paper border-b lg:border-b-0 lg:border-r border-line flex flex-col justify-center relative overflow-hidden">
+                  {coverUrl ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        trackEvent('cta_click', { label: `Project Gallery - ${project.title}` });
+                        setOpenGallery({
+                          title: project.title,
+                          images: galleryImages,
+                          initialIndex: 0,
+                        });
+                      }}
+                      aria-label={`Open ${project.title} gallery (${galleryImages.length} ${
+                        galleryImages.length === 1 ? 'photo' : 'photos'
+                      })`}
+                      className="group relative w-full h-full min-h-[240px] sm:min-h-[280px] flex items-center justify-center p-3 sm:p-4 cursor-zoom-in focus-visible:outline-offset-[-2px]"
+                    >
+                      <img
+                        src={coverUrl}
+                        alt={`${project.title} screenshot`}
+                        width={800}
+                        height={520}
+                        loading="lazy"
+                        decoding="async"
+                        onError={() =>
+                          setBrokenImages((prev) => ({
+                            ...prev,
+                            [`${project.id}:${coverUrl}`]: true,
+                          }))
+                        }
+                        className="max-w-full max-h-[340px] w-auto h-auto object-contain rounded border border-line bg-surface transition-transform duration-200 group-hover:scale-[1.015]"
+                      />
+                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-ink/85 text-paper font-mono text-[11px]">
+                        <Images className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>
+                          {galleryImages.length === 1
+                            ? 'View photo'
+                            : `${galleryImages.length} photos`}
+                        </span>
+                      </span>
+                    </button>
                   ) : (
-                    <div className="p-8 text-center">
+                    <div className="p-8 min-h-[220px] flex flex-col items-center justify-center text-center">
                       <p className="font-mono text-xs uppercase tracking-[0.12em] text-grey">
                         Screenshot pending
                       </p>
@@ -204,6 +252,24 @@ export default function Projects({ onDiscussProject }: ProjectsProps) {
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Button>
 
+                    {galleryImages.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          trackEvent('cta_click', { label: `Project Gallery - ${project.title}` });
+                          setOpenGallery({
+                            title: project.title,
+                            images: galleryImages,
+                            initialIndex: 0,
+                          });
+                        }}
+                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-medium text-ink border border-line rounded-md hover:border-ink transition-colors duration-150 cursor-pointer"
+                      >
+                        <Images className="w-4 h-4 text-cobalt" aria-hidden="true" />
+                        <span>View gallery ({galleryImages.length})</span>
+                      </button>
+                    )}
+
                     {hasWorkingDemo && (
                       <a
                         href={demoUrl!}
@@ -223,6 +289,15 @@ export default function Projects({ onDiscussProject }: ProjectsProps) {
           );
         })}
       </div>
+
+      {openGallery && (
+        <GalleryModal
+          title={openGallery.title}
+          images={openGallery.images}
+          initialIndex={openGallery.initialIndex}
+          onClose={() => setOpenGallery(null)}
+        />
+      )}
     </Section>
   );
 }

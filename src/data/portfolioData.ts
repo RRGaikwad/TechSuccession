@@ -4,6 +4,7 @@ export interface Project {
   id: string;
   title: string;
   image: string;
+  images?: string[];
   problem: string;
   features: string[];
   tech: string[];
