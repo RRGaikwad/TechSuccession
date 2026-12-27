@@ -9,6 +9,7 @@ export interface Project {
   tech: string[];
   color: string;
   demoLink?: string;
+  isDemo?: boolean;
 }
 
 export interface Service {
@@ -29,6 +30,7 @@ export interface Testimonial {
   content: string;
   rating: number;
   avatar: string;
+  verified?: boolean;
 }
 
 export interface PricingPlan {
@@ -58,6 +60,7 @@ export const initialProjects: Project[] = [
     tech: ['React', 'Firebase', 'Tailwind CSS', 'Node.js'],
     color: 'from-blue-500 to-cyan-400',
     demoLink: '#',
+    isDemo: true,
   },
   {
     id: '2',
@@ -68,6 +71,7 @@ export const initialProjects: Project[] = [
     tech: ['React Native', 'Firebase', 'Stripe', 'PWA'],
     color: 'from-orange-500 to-red-400',
     demoLink: '#',
+    isDemo: true,
   },
   {
     id: '3',
@@ -78,6 +82,7 @@ export const initialProjects: Project[] = [
     tech: ['Flutter', 'Firebase', 'Cloud Functions', 'PWA'],
     color: 'from-purple-500 to-pink-400',
     demoLink: '#',
+    isDemo: true,
   },
 ];
 

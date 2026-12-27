@@ -1,115 +1,228 @@
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { trackEvent } from '../firebase';
 import { getSafeExternalUrl, getSafeImageUrl } from '../utils/url';
+import { Section } from './ui/Section';
+import { Button } from './ui/Button';
 
-export default function Projects() {
+interface ProjectsProps {
+  onDiscussProject?: (projectTitle: string) => void;
+}
+
+export default function Projects({ onDiscussProject }: ProjectsProps) {
   const { projects } = usePortfolio();
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+
+  const scrollToSlide = (index: number) => {
+    const clamped = Math.max(0, Math.min(projects.length - 1, index));
+    setActiveIndex(clamped);
+    const track = trackRef.current;
+    if (!track) return;
+    const child = track.children[clamped] as HTMLElement | undefined;
+    if (child) {
+      track.scrollTo({ left: child.offsetLeft, behavior: 'smooth' });
+    }
+  };
+
+  const handleTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track || projects.length === 0) return;
+    const children = Array.from(track.children) as HTMLElement[];
+    const scrollLeft = track.scrollLeft;
+    let closest = 0;
+    let minDist = Infinity;
+    children.forEach((child, idx) => {
+      const dist = Math.abs(child.offsetLeft - scrollLeft);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = idx;
+      }
+    });
+    if (closest !== activeIndex) {
+      setActiveIndex(closest);
+    }
+  };
+
+  if (projects.length === 0) {
+    return null;
+  }
 
   return (
-    <section id="projects" className="py-20 md:py-28 relative bg-canvas">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-16">
-          <span className="inline-block px-4 py-1.5 rounded-full pill-badge text-brand text-sm font-semibold mb-4">
-            Featured Projects
+    <Section
+      id="projects"
+      label="Selected work"
+      title="Software built for real counters, kitchens and classrooms."
+      description="Each project starts with a specific operational bottleneck. Where a live demo URL is available, you can open it directly."
+    >
+      {/* Mobile swipe controls */}
+      {projects.length > 1 && (
+        <div className="md:hidden flex items-center justify-between gap-3 mb-4">
+          <span className="font-mono text-xs text-grey">
+            Project {activeIndex + 1} of {projects.length}
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading text-ink mb-4 tracking-tight">
-            Real Solutions, <span className="text-brand">Real Results</span>
-          </h2>
-          <p className="text-ink-muted text-lg max-w-2xl mx-auto">
-            See how we've helped businesses digitize their operations with custom software.
-          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => scrollToSlide(activeIndex - 1)}
+              disabled={activeIndex === 0}
+              aria-label="Previous project"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-md border border-line bg-surface text-ink hover:border-ink disabled:opacity-35 disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSlide(activeIndex + 1)}
+              disabled={activeIndex === projects.length - 1}
+              aria-label="Next project"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-md border border-line bg-surface text-ink hover:border-ink disabled:opacity-35 disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer"
+            >
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
+      )}
 
-        <div className="space-y-10">
-          {projects.map((project, index) => {
-            const demoUrl = getSafeExternalUrl(project.demoLink);
-            const imageUrl = getSafeImageUrl(project.image);
-            const isExternalDemo = demoUrl ? demoUrl.startsWith('http') : false;
+      {/* Mobile: horizontal snap track; Desktop: vertical editorial list */}
+      <div
+        ref={trackRef}
+        onScroll={handleTrackScroll}
+        className="flex md:block overflow-x-auto md:overflow-visible snap-x snap-mandatory gap-4 md:space-y-10 pb-2 md:pb-0 -mx-5 px-5 md:mx-0 md:px-0"
+      >
+        {projects.map((project, index) => {
+          const demoUrl = getSafeExternalUrl(project.demoLink);
+          const hasWorkingDemo = Boolean(demoUrl && demoUrl.startsWith('http'));
+          const imageUrl = getSafeImageUrl(project.image);
+          const showImage = Boolean(imageUrl && !brokenImages[project.id]);
+          const orderNum = String(index + 1).padStart(2, '0');
 
-            return (
-              <div
-                key={project.id}
-                className="card-surface rounded-3xl overflow-hidden group hover-lift"
-              >
-                <div className="grid lg:grid-cols-2 gap-0">
-                  {/* Image */}
-                  <div className={`relative overflow-hidden min-h-[280px] lg:min-h-full bg-sand ${index % 2 === 1 ? 'lg:order-2' : ''}`}>
-                    {imageUrl && (
-                      <img
-                        src={imageUrl}
-                        alt={project.title}
-                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    )}
-                  </div>
+          return (
+            <article
+              key={project.id}
+              className="w-[88vw] max-w-[440px] md:w-full md:max-w-none shrink-0 snap-start bg-surface border border-line rounded-lg overflow-hidden"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12">
+                {/* Screenshot / Placeholder */}
+                <div className="lg:col-span-5 bg-paper border-b lg:border-b-0 lg:border-r border-line flex items-center justify-center min-h-[220px] sm:min-h-[260px] relative overflow-hidden">
+                  {showImage ? (
+                    <img
+                      src={imageUrl!}
+                      alt={`${project.title} screenshot`}
+                      width={800}
+                      height={520}
+                      loading="lazy"
+                      decoding="async"
+                      onError={() =>
+                        setBrokenImages((prev) => ({ ...prev, [project.id]: true }))
+                      }
+                      className="w-full h-full object-cover aspect-[16/10]"
+                    />
+                  ) : (
+                    <div className="p-8 text-center">
+                      <p className="font-mono text-xs uppercase tracking-[0.12em] text-grey">
+                        Screenshot pending
+                      </p>
+                      <p className="mt-2 font-heading text-base font-medium text-ink">
+                        {project.title}
+                      </p>
+                    </div>
+                  )}
+                </div>
 
-                  {/* Content */}
-                  <div className={`p-8 md:p-12 flex flex-col justify-center ${index % 2 === 1 ? 'lg:order-1' : ''}`}>
-                    <div className={`inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-4 bg-gradient-to-r ${project.color} text-white shadow-sm`}>
-                      Case Study
+                {/* Case Study Details */}
+                <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+                      <span className="font-mono text-xs text-cobalt">{orderNum}</span>
+                      {project.isDemo && (
+                        <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-grey px-2.5 py-0.5 border border-line rounded bg-paper">
+                          Demo project
+                        </span>
+                      )}
                     </div>
 
-                    <h3 className="text-2xl md:text-3xl font-bold text-ink font-heading mb-3">
+                    <h3 className="font-heading text-2xl font-semibold text-ink tracking-tight">
                       {project.title}
                     </h3>
 
-                    <p className="text-ink-muted mb-6 leading-relaxed">
-                      <span className="text-ink font-semibold">Problem: </span>
+                    <p className="mt-3 text-sm sm:text-base text-grey leading-relaxed">
+                      <span className="font-medium text-ink">Problem: </span>
                       {project.problem}
                     </p>
 
-                    <div className="mb-6">
-                      <h4 className="text-sm font-bold text-ink mb-3">Key Features</h4>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {project.features.map((feature) => (
-                          <div key={feature} className="flex items-center gap-2 text-sm text-ink-muted">
-                            <span className="w-1.5 h-1.5 rounded-full bg-brand flex-shrink-0" />
-                            {feature}
-                          </div>
-                        ))}
+                    {project.features.length > 0 && (
+                      <div className="mt-5">
+                        <h4 className="font-mono text-xs uppercase tracking-[0.12em] text-grey mb-2.5">
+                          What we built
+                        </h4>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+                          {project.features.map((feature, fIdx) => (
+                            <li
+                              key={`${project.id}-f-${fIdx}`}
+                              className="text-sm text-ink flex items-start gap-2"
+                            >
+                              <span className="text-cobalt font-mono text-xs mt-1" aria-hidden="true">
+                                —
+                              </span>
+                              <span>{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                    </div>
+                    )}
 
-                    <div className="mb-7">
-                      <h4 className="text-sm font-bold text-ink mb-3">Tech Stack</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {project.tech.map((t) => (
-                          <span key={t} className="px-3 py-1 bg-sand border border-border-warm rounded-lg text-xs font-semibold text-ink-muted">
-                            {t}
+                    {project.tech.length > 0 && (
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {project.tech.map((item, tIdx) => (
+                          <span
+                            key={`${project.id}-t-${tIdx}`}
+                            className="font-mono text-xs text-grey px-2.5 py-1 bg-paper border border-line rounded"
+                          >
+                            {item}
                           </span>
                         ))}
                       </div>
-                    </div>
+                    )}
+                  </div>
 
-                    <div className="flex flex-wrap gap-3">
+                  <div className="pt-4 border-t border-line flex flex-wrap items-center gap-3">
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        trackEvent('cta_click', { label: `Project Contact - ${project.title}` });
+                        if (onDiscussProject) {
+                          onDiscussProject(project.title);
+                        } else {
+                          document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                        }
+                      }}
+                    >
+                      <span>Discuss similar build</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Button>
+
+                    {hasWorkingDemo && (
                       <a
-                        href="#contact"
-                        onClick={() => trackEvent('cta_click', { label: `Project Contact - ${project.title}` })}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white text-sm font-semibold rounded-xl shadow-sm shadow-brand/20 transition-all"
+                        href={demoUrl!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackEvent('cta_click', { label: `Project Demo - ${project.title}` })}
+                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-medium text-ink border border-line rounded-md hover:border-ink transition-colors duration-150"
                       >
-                        Book Similar App <ArrowRight className="w-4 h-4" />
+                        <ExternalLink className="w-4 h-4 text-cobalt" aria-hidden="true" />
+                        <span>View demo</span>
                       </a>
-                      {demoUrl && (
-                        <a
-                          href={demoUrl}
-                          target={isExternalDemo ? '_blank' : undefined}
-                          rel={isExternalDemo ? 'noopener noreferrer' : undefined}
-                          onClick={() => trackEvent('cta_click', { label: `Project Demo - ${project.title}` })}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 bg-surface border border-border-warm text-ink text-sm font-semibold rounded-xl hover:border-brand/40 hover:bg-sand/60 transition-all"
-                        >
-                          <ExternalLink className="w-4 h-4 text-brand" />
-                          View Demo
-                        </a>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
+            </article>
+          );
+        })}
       </div>
-    </section>
+    </Section>
   );
 }

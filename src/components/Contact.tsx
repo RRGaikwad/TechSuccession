@@ -1,270 +1,298 @@
-import { useState, useEffect } from 'react';
-import { Send, MessageCircle, Mail, Phone, MapPin } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { trackEvent } from '../firebase';
+import { brand, budgetOptions } from '../content/siteContent';
+import { buildWhatsAppUrl, formatDisplayPhone, formatTelHref } from '../utils/contact';
+import { Section } from './ui/Section';
+import { Field, fieldInputClasses } from './ui/Field';
+import { Chip } from './ui/Chip';
+import { Button } from './ui/Button';
 
-export default function Contact() {
+interface ContactProps {
+  prefillRequirement?: { text: string; nonce: number } | null;
+}
+
+interface FormErrors {
+  name?: string;
+  business?: string;
+  requirement?: string;
+}
+
+export default function Contact({ prefillRequirement }: ContactProps) {
   const { contactInfo } = usePortfolio();
-  const [formData, setFormData] = useState({
-    name: '',
-    business: '',
-    requirement: '',
-    budget: '',
-  });
-  const [submitted, setSubmitted] = useState(false);
-  const [isAvailable, setIsAvailable] = useState(true);
+  const [name, setName] = useState('');
+  const [business, setBusiness] = useState('');
+  const [requirement, setRequirement] = useState('');
+  const [budget, setBudget] = useState('');
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [lastWhatsAppUrl, setLastWhatsAppUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    const checkAvailability = () => {
-      const now = new Date();
-      const currentTime = now.getHours() * 60 + now.getMinutes();
+    if (prefillRequirement?.text) {
+      setRequirement(prefillRequirement.text);
+      setErrors((prev) => ({ ...prev, requirement: undefined }));
+      setLastWhatsAppUrl(null);
+    }
+  }, [prefillRequirement]);
 
-      const parseTime = (timeStr: string) => {
-        const [time, period] = timeStr.split(' ');
-        let [hours, minutes] = time.split(':').map(Number);
-        if (period === 'PM' && hours !== 12) hours += 12;
-        if (period === 'AM' && hours === 12) hours = 0;
-        return hours * 60 + minutes;
-      };
+  const whatsappNumber = contactInfo.whatsapp || brand.whatsappFallback;
+  const displayPhone = formatDisplayPhone(contactInfo.phone || brand.phoneDisplayFallback);
+  const telHref = formatTelHref(contactInfo.phone || brand.whatsappFallback);
+  const email = contactInfo.email?.trim() || brand.emailFallback;
+  const directWhatsAppHref = buildWhatsAppUrl(whatsappNumber, brand.defaultWhatsAppMessage);
 
-      const startTime = parseTime(contactInfo.workHoursStart);
-      const endTime = parseTime(contactInfo.workHoursEnd);
-
-      if (startTime <= endTime) {
-        setIsAvailable(currentTime >= startTime && currentTime <= endTime);
-      } else {
-        setIsAvailable(currentTime >= startTime || currentTime <= endTime);
-      }
-    };
-
-    checkAvailability();
-    const interval = setInterval(checkAvailability, 60000);
-    return () => clearInterval(interval);
-  }, [contactInfo.workHoursStart, contactInfo.workHoursEnd]);
+  const validate = (): FormErrors => {
+    const next: FormErrors = {};
+    if (!name.trim()) {
+      next.name = 'Please enter your name.';
+    }
+    if (!business.trim()) {
+      next.business = 'Please enter your shop or business name.';
+    }
+    if (requirement.trim().length < 5) {
+      next.requirement = 'Please briefly describe what you need (at least 5 characters).';
+    }
+    return next;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitted) return;
-    const cleanName = formData.name.trim().slice(0, 80);
-    const cleanBusiness = formData.business.trim().slice(0, 100);
-    const cleanReq = formData.requirement.trim().slice(0, 1000);
-    if (!cleanName || !cleanBusiness || !cleanReq) return;
+    if (submitting) return;
 
+    const validationErrors = validate();
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
+
+    const cleanName = name.trim().slice(0, 80);
+    const cleanBusiness = business.trim().slice(0, 100);
+    const cleanRequirement = requirement.trim().slice(0, 1000);
+    const message = [
+      `Hi, we are ${cleanName} from ${cleanBusiness}.`,
+      '',
+      `Requirement: ${cleanRequirement}`,
+      `Budget: ${budget || 'Not sure'}`,
+    ].join('\n');
+
+    const url = buildWhatsAppUrl(whatsappNumber, message);
+    setSubmitting(true);
+    setLastWhatsAppUrl(url);
     trackEvent('form_submit', { label: `Requirement Form - ${cleanBusiness}` });
-    const message = `Hi! I'm ${cleanName} from ${cleanBusiness}.\n\nRequirement: ${cleanReq}\nBudget: ${formData.budget || 'Not specified'}`;
-    const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/91${contactInfo.whatsapp}?text=${encoded}`, '_blank', 'noopener,noreferrer');
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
-  };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    window.open(url, '_blank', 'noopener,noreferrer');
+
+    window.setTimeout(() => {
+      setSubmitting(false);
+    }, 2000);
   };
 
   return (
-    <section id="contact" className="pt-20 md:pt-28 pb-32 md:pb-36 relative bg-canvas">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-16">
-          <span className="inline-block px-4 py-1.5 rounded-full pill-badge text-brand text-sm font-semibold mb-4">
-            Get In Touch
-          </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading text-ink mb-4 tracking-tight">
-            Let's Build <span className="text-brand">Something Great</span>
-          </h2>
-          <p className="text-ink-muted text-lg max-w-2xl mx-auto">
-            Tell us about your project and we'll get back to you within {contactInfo.responseTime}.
-          </p>
-        </div>
+    <Section
+      id="contact"
+      label="Contact"
+      title="Tell us what your business needs."
+      description="Fill in the short form below to open a pre-filled WhatsApp message, or reach us directly."
+      className="pb-24 md:pb-24"
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Form */}
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="lg:col-span-7 bg-surface border border-line rounded-lg p-6 sm:p-8 space-y-5"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <Field id="contact-name" label="Your name" required error={errors.name}>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                maxLength={80}
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                }}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                placeholder="e.g. Rohan Patil"
+                className={fieldInputClasses}
+              />
+            </Field>
 
-        <div className="grid lg:grid-cols-5 gap-8">
-          {/* Contact Form */}
-          <div className="lg:col-span-3">
-            <div className="card-surface rounded-3xl p-6 md:p-10">
-              <h3 className="text-2xl font-bold text-ink font-heading mb-6">
-                Send Us Your Requirement
-              </h3>
+            <Field id="contact-business" label="Business name" required error={errors.business}>
+              <input
+                id="contact-business"
+                name="business"
+                type="text"
+                autoComplete="organization"
+                maxLength={100}
+                value={business}
+                onChange={(e) => {
+                  setBusiness(e.target.value);
+                  if (errors.business) setErrors((prev) => ({ ...prev, business: undefined }));
+                }}
+                aria-invalid={Boolean(errors.business)}
+                aria-describedby={errors.business ? 'contact-business-error' : undefined}
+                placeholder="e.g. Patil Print House"
+                className={fieldInputClasses}
+              />
+            </Field>
+          </div>
 
-              {submitted ? (
-                <div className="text-center py-12">
-                  <div className="w-20 h-20 mx-auto rounded-full bg-emerald-500/15 flex items-center justify-center mb-4">
-                    <span className="text-4xl">✅</span>
-                  </div>
-                  <h4 className="text-xl font-bold text-ink mb-2">Message Sent!</h4>
-                  <p className="text-ink-muted">We'll get back to you within {contactInfo.responseTime} via WhatsApp.</p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid md:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-sm font-semibold text-ink mb-2">Your Name *</label>
-                      <input
-                        type="text"
-                        name="name"
-                        required
-                        maxLength={80}
-                        value={formData.name}
-                        onChange={handleChange}
-                        className="w-full px-4 py-3 bg-canvas border border-border-warm rounded-xl text-ink placeholder-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all"
-                        placeholder="John Doe"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-ink mb-2">Business Name *</label>
-                      <input
-                        type="text"
-                        name="business"
-                        required
-                        maxLength={100}
-                        value={formData.business}
-                        onChange={handleChange}
-                        className="w-full px-4 py-3 bg-canvas border border-border-warm rounded-xl text-ink placeholder-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all"
-                        placeholder="Your Business"
-                      />
-                    </div>
-                  </div>
+          <Field
+            id="contact-requirement"
+            label="What do you need?"
+            required
+            error={errors.requirement}
+            hint="Briefly describe your shop, app or website workflow."
+          >
+            <textarea
+              id="contact-requirement"
+              name="requirement"
+              rows={4}
+              maxLength={1000}
+              value={requirement}
+              onChange={(e) => {
+                setRequirement(e.target.value);
+                if (errors.requirement) setErrors((prev) => ({ ...prev, requirement: undefined }));
+              }}
+              aria-invalid={Boolean(errors.requirement)}
+              aria-describedby={
+                errors.requirement ? 'contact-requirement-error' : 'contact-requirement-hint'
+              }
+              placeholder="Tell us about your website, app or software requirement."
+              className={`${fieldInputClasses} resize-y min-h-[112px]`}
+            />
+          </Field>
 
-                  <div>
-                    <label className="block text-sm font-semibold text-ink mb-2">Your Requirement *</label>
-                    <textarea
-                      name="requirement"
-                      required
-                      maxLength={1000}
-                      rows={4}
-                      value={formData.requirement}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 bg-canvas border border-border-warm rounded-xl text-ink placeholder-ink-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all resize-none"
-                      placeholder="Tell us about your project — what do you need?"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-ink mb-3">Budget Range</label>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                      {[
-                        'Under ₹10,000',
-                        '₹10,000 - ₹25,000',
-                        '₹25,000 - ₹50,000',
-                        '₹50,000 - ₹1L',
-                        '₹1L+',
-                        'Not sure yet'
-                      ].map((range) => (
-                        <button
-                          key={range}
-                          type="button"
-                          onClick={() => setFormData({ ...formData, budget: range })}
-                          className={`px-4 py-3 rounded-xl text-sm font-semibold transition-all border cursor-pointer ${
-                            formData.budget === range
-                              ? 'bg-brand border-brand text-white shadow-md shadow-brand/20'
-                              : 'bg-canvas border-border-warm text-ink-muted hover:bg-sand hover:border-brand/30 hover:text-ink'
-                          }`}
-                        >
-                          {range}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand hover:bg-brand-hover text-white font-bold rounded-2xl shadow-lg shadow-brand/20 hover:shadow-xl hover:shadow-brand/25 transition-all text-base cursor-pointer"
-                  >
-                    <Send className="w-5 h-5" />
-                    Send via WhatsApp
-                  </button>
-                </form>
-              )}
+          <div>
+            <p className="text-sm font-medium text-ink mb-2.5">Estimated budget</p>
+            <div role="group" aria-label="Estimated budget" className="flex flex-wrap gap-2">
+              {budgetOptions.map((option) => (
+                <Chip
+                  key={option}
+                  selected={budget === option}
+                  onClick={() => setBudget(budget === option ? '' : option)}
+                >
+                  {option}
+                </Chip>
+              ))}
             </div>
           </div>
 
-          {/* Contact Info */}
-          <div className="lg:col-span-2 space-y-6">
-            <div className="card-surface rounded-2xl p-6">
-              <h3 className="text-lg font-bold text-ink font-heading mb-4">Quick Contact</h3>
-              <div className="space-y-4">
+          <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3">
+            <Button type="submit" variant="whatsapp" disabled={submitting} className="w-full sm:w-auto">
+              <span>{submitting ? 'Opening WhatsApp...' : 'Send via WhatsApp'}</span>
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </Button>
+          </div>
+
+          {lastWhatsAppUrl && (
+            <div
+              role="status"
+              className="p-4 rounded-md border border-line bg-paper text-sm text-ink flex items-start gap-2.5"
+            >
+              <Check className="w-4 h-4 text-whatsapp shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1">
+                <p className="font-medium">WhatsApp message prepared.</p>
+                <p className="text-xs text-grey">
+                  If WhatsApp did not open automatically,{' '}
+                  <a
+                    href={lastWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-cobalt underline font-medium"
+                  >
+                    open the pre-filled link here
+                  </a>
+                  .
+                </p>
+              </div>
+            </div>
+          )}
+        </form>
+
+        {/* Direct Contact Details */}
+        <aside className="lg:col-span-5 bg-surface border border-line rounded-lg divide-y divide-line">
+          <div className="p-6">
+            <p className="font-mono text-xs uppercase tracking-[0.12em] text-grey mb-2">
+              Direct contact
+            </p>
+            <h3 className="font-heading text-xl font-semibold text-ink">
+              Prefer talking directly?
+            </h3>
+            <p className="mt-2 text-sm text-grey leading-relaxed">
+              Reach us on WhatsApp, phone or email during working hours.
+            </p>
+          </div>
+
+          <dl className="divide-y divide-line text-sm">
+            <div className="px-6 py-4 flex items-center justify-between gap-4">
+              <dt className="font-mono text-xs uppercase tracking-[0.1em] text-grey">WhatsApp</dt>
+              <dd>
                 <a
-                  href={`https://wa.me/91${contactInfo.whatsapp}`}
+                  href={directWhatsAppHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackEvent('whatsapp_click', { label: 'Contact Section' })}
-                  className="flex items-center gap-3 text-ink hover:text-[#128C4A] transition-colors"
+                  className="font-mono text-sm text-ink hover:text-cobalt underline-offset-4 hover:underline"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#25D366]/12 flex items-center justify-center flex-shrink-0">
-                    <MessageCircle className="w-5 h-5 text-[#16A34A]" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold">WhatsApp</div>
-                    <div className="text-xs text-ink-muted">+91 {contactInfo.whatsapp}</div>
-                  </div>
+                  {displayPhone}
                 </a>
+              </dd>
+            </div>
+
+            <div className="px-6 py-4 flex items-center justify-between gap-4">
+              <dt className="font-mono text-xs uppercase tracking-[0.1em] text-grey">Phone</dt>
+              <dd>
                 <a
-                  href={`mailto:${contactInfo.email}`}
+                  href={telHref}
+                  className="font-mono text-sm text-ink hover:text-cobalt underline-offset-4 hover:underline"
+                >
+                  {displayPhone}
+                </a>
+              </dd>
+            </div>
+
+            <div className="px-6 py-4 flex items-center justify-between gap-4">
+              <dt className="font-mono text-xs uppercase tracking-[0.1em] text-grey">Email</dt>
+              <dd className="min-w-0">
+                <a
+                  href={`mailto:${email}`}
                   onClick={() => trackEvent('cta_click', { label: 'Email Link' })}
-                  className="flex items-center gap-3 text-ink hover:text-brand transition-colors"
+                  className="font-mono text-sm text-ink hover:text-cobalt underline-offset-4 hover:underline break-all"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center flex-shrink-0">
-                    <Mail className="w-5 h-5 text-brand" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold">Email</div>
-                    <div className="text-xs text-ink-muted">{contactInfo.email}</div>
-                  </div>
+                  {email}
                 </a>
+              </dd>
+            </div>
+
+            <div className="px-6 py-4 flex items-center justify-between gap-4">
+              <dt className="font-mono text-xs uppercase tracking-[0.1em] text-grey">Instagram</dt>
+              <dd>
                 <a
-                  href={`tel:${contactInfo.phone.startsWith('+') ? contactInfo.phone.replace(/\s+/g, '') : `+91${contactInfo.phone.replace(/\s+/g, '')}`}`}
-                  className="flex items-center gap-3 text-ink hover:text-brand transition-colors"
+                  href={brand.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-sm text-ink hover:text-cobalt underline-offset-4 hover:underline"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-amber-warm/12 flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-5 h-5 text-amber-warm" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold">Phone</div>
-                    <div className="text-xs text-ink-muted">{contactInfo.phone}</div>
-                  </div>
+                  @{brand.instagramHandle}
                 </a>
-                <div className="flex items-center gap-3 text-ink">
-                  <div className="w-10 h-10 rounded-xl bg-sand flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-5 h-5 text-ink-muted" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-semibold">Location</div>
-                    <div className="text-xs text-ink-muted">{contactInfo.location}</div>
-                  </div>
-                </div>
-              </div>
+              </dd>
             </div>
 
-            <div className="card-surface rounded-2xl p-6">
-              <h3 className="text-lg font-bold text-ink font-heading mb-3">⏰ Response Time</h3>
-              <p className="text-ink-muted text-sm leading-relaxed mb-4">
-                We typically respond within <span className="text-ink font-semibold">{contactInfo.responseTime}</span> during our working hours (<span className="text-ink font-semibold">{contactInfo.workHoursStart}</span> to <span className="text-ink font-semibold">{contactInfo.workHoursEnd}</span>).
-              </p>
-              <div className="flex items-center gap-2 text-sm">
-                <div className={`w-2.5 h-2.5 rounded-full animate-pulse ${isAvailable ? 'bg-emerald-500' : 'bg-ink-subtle'}`} />
-                <span className={`font-semibold ${isAvailable ? 'text-emerald-700' : 'text-ink-subtle'}`}>
-                  {isAvailable ? 'Currently Available' : 'Currently Offline'}
-                </span>
-              </div>
+            <div className="px-6 py-4 flex items-center justify-between gap-4">
+              <dt className="font-mono text-xs uppercase tracking-[0.1em] text-grey">Hours</dt>
+              <dd className="font-mono text-sm text-ink">{brand.hoursDisplay}</dd>
             </div>
-
-            <div className="rounded-2xl p-6 bg-emerald-50 border border-emerald-200">
-              <h3 className="text-lg font-bold text-ink font-heading mb-3">💬 Prefer WhatsApp?</h3>
-              <p className="text-ink-muted text-sm leading-relaxed mb-4">
-                Most of our clients prefer chatting on WhatsApp. Quick, easy, and no formalities!
-              </p>
-              <a
-                href={`https://wa.me/91${contactInfo.whatsapp}?text=Hi%2C%20I%20need%20a%20business%20app`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#25D366] text-white font-bold rounded-xl hover:bg-[#1FB857] shadow-sm transition-all"
-              >
-                <MessageCircle className="w-5 h-5" />
-                Chat on WhatsApp
-              </a>
-            </div>
-          </div>
-        </div>
+          </dl>
+        </aside>
       </div>
-    </section>
+    </Section>
   );
 }

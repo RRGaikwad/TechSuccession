@@ -1,112 +1,141 @@
-import { ArrowRight, MessageCircle, Eye } from 'lucide-react';
-import dashboardMockup from '../assets/images/dashboard-mockup.png';
+import { ArrowRight } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { trackEvent } from '../firebase';
+import { brand } from '../content/siteContent';
+import { buildWhatsAppUrl, formatDisplayPhone, formatTelHref } from '../utils/contact';
+import { ButtonLink } from './ui/Button';
 
 export default function Hero() {
-  const { contactInfo } = usePortfolio();
+  const { contactInfo, services } = usePortfolio();
+
+  const whatsappNumber = contactInfo.whatsapp || brand.whatsappFallback;
+  const displayPhone = formatDisplayPhone(contactInfo.phone || brand.phoneDisplayFallback);
+  const telHref = formatTelHref(contactInfo.phone || brand.whatsappFallback);
+  const whatsappHref = buildWhatsAppUrl(whatsappNumber, brand.defaultWhatsAppMessage);
+
+  // Pull real starting prices dynamically if present in Firestore services
+  const lowestPricedService = services.find((s) => s.price.trim().startsWith('₹'));
+  const startingPriceText = lowestPricedService
+    ? `Websites start from ${lowestPricedService.price}.`
+    : 'Websites start from ₹7,999.';
+
+  const trustPoints = [
+    {
+      label: '01',
+      title: 'Clear starting prices',
+      detail: `${startingPriceText} Written scope and quote before any work begins.`,
+    },
+    {
+      label: '02',
+      title: 'Built around your workflow',
+      detail: 'We study how your counter, staff and customers operate, then build only what helps.',
+    },
+    {
+      label: '03',
+      title: 'Support after launch',
+      detail: 'Includes 1 to 3 months of post-launch support depending on the package you choose.',
+    },
+    {
+      label: '04',
+      title: 'Direct access to the team',
+      detail: `Speak with us directly on WhatsApp or call. Available ${brand.hoursDisplay}.`,
+    },
+  ];
 
   return (
-    <section className="relative min-h-screen flex items-center bg-canvas bg-grid overflow-hidden pt-24 pb-12">
-      {/* Subtle Warm Ambient Accents */}
-      <div className="absolute top-1/4 -left-32 w-96 h-96 bg-brand/6 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-amber-warm/8 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left Content */}
-          <div className="animate-fade-in text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface border border-border-warm shadow-sm mb-6">
-              <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse" />
-              <span className="text-sm text-ink-muted font-medium">Available for new projects</span>
-            </div>
-
-            <h1 className="text-3xl xs:text-4xl sm:text-5xl lg:text-6xl xl:text-[3.75rem] font-extrabold font-heading leading-[1.12] tracking-tight mb-6 text-ink">
-              <span>AI-Powered Apps</span>
-              <br />
-              <span>&amp; Software For</span>
-              <br />
-              <span className="text-brand">Modern Businesses</span>
+    <section id="hero" className="pt-12 pb-16 md:pt-20 md:pb-24 bg-paper">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* Left column: clear headline, value proposition & actions */}
+          <div className="lg:col-span-7">
+            <h1 className="font-heading font-semibold text-ink text-[2.25rem] sm:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-tight max-w-2xl">
+              Software that runs your shop, class or restaurant.
             </h1>
 
-            <p className="text-lg sm:text-xl text-ink-muted max-w-xl mb-8 leading-relaxed mx-auto lg:mx-0">
-              Helping businesses automate operations with websites, Android apps, PWAs &amp; AI-powered systems.{' '}
-              <span className="text-ink font-semibold">Fast delivery. Affordable pricing.</span>
+            <p className="mt-6 text-base sm:text-lg text-grey leading-relaxed max-w-xl">
+              We build websites, progressive web apps, Android apps, AI automation and custom business software for local businesses in India.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3.5 justify-center lg:justify-start">
-              <a
+            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+              <ButtonLink
+                variant="primary"
                 href="#contact"
-                onClick={() => trackEvent('cta_click', { label: 'Hero - Book Consultation' })}
-                className="group inline-flex items-center justify-center gap-2 px-7 py-4 bg-brand hover:bg-brand-hover text-white font-semibold rounded-2xl shadow-lg shadow-brand/20 hover:shadow-xl hover:shadow-brand/25 transition-all duration-300 text-base"
+                onClick={() => trackEvent('cta_click', { label: 'Hero - Discuss your project' })}
               >
-                Book Free Consultation
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </a>
-              <a
+                Discuss your project
+              </ButtonLink>
+              <ButtonLink
+                variant="secondary"
                 href="#projects"
-                onClick={() => trackEvent('cta_click', { label: 'Hero - View Projects' })}
-                className="group inline-flex items-center justify-center gap-2 px-7 py-4 bg-surface border border-border-warm text-ink font-semibold rounded-2xl hover:border-brand/40 hover:bg-sand/50 transition-all duration-300 text-base shadow-sm"
+                onClick={() => trackEvent('cta_click', { label: 'Hero - See our work' })}
               >
-                <Eye className="w-5 h-5 text-brand" />
-                View Projects
-              </a>
-              <a
-                href={`https://wa.me/91${contactInfo.whatsapp}?text=Hi%2C%20I%20need%20a%20business%20app`}
+                See our work
+              </ButtonLink>
+              <ButtonLink
+                variant="whatsapp"
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackEvent('whatsapp_click', { label: 'Hero - WhatsApp Me' })}
-                className="inline-flex items-center justify-center gap-2 px-7 py-4 bg-[#25D366]/10 border border-[#25D366]/35 text-[#128C4A] font-semibold rounded-2xl hover:bg-[#25D366]/20 transition-all duration-300 text-base"
+                onClick={() => trackEvent('whatsapp_click', { label: 'Hero - WhatsApp us' })}
               >
-                <MessageCircle className="w-5 h-5" />
-                WhatsApp Me
+                WhatsApp us
+              </ButtonLink>
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center gap-y-2 gap-x-6 text-sm text-grey">
+              <a
+                href={telHref}
+                className="inline-flex items-center min-h-[32px] font-mono text-xs sm:text-sm text-ink hover:text-cobalt transition-colors duration-150 w-fit"
+              >
+                {displayPhone}
+              </a>
+              <span className="hidden sm:inline text-line" aria-hidden="true">|</span>
+              <span className="font-mono text-xs sm:text-sm text-grey">{brand.hoursDisplay}</span>
+            </div>
+          </div>
+
+          {/* Right column: honest trust & engagement ledger */}
+          <aside
+            aria-label="How we work with you"
+            className="lg:col-span-5 bg-surface border border-line rounded-lg overflow-hidden"
+          >
+            <div className="px-5 sm:px-6 py-3.5 border-b border-line bg-paper flex items-center justify-between gap-2">
+              <span className="font-mono text-xs uppercase tracking-[0.12em] text-grey">
+                What to expect
+              </span>
+              <span className="font-mono text-[11px] text-ink">
+                No hidden terms
+              </span>
+            </div>
+
+            <ul className="divide-y divide-line">
+              {trustPoints.map((point) => (
+                <li key={point.label} className="px-5 sm:px-6 py-4 flex items-start gap-4">
+                  <span className="font-mono text-xs text-cobalt pt-0.5 shrink-0">
+                    {point.label}
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="font-heading text-base font-semibold text-ink leading-snug">
+                      {point.title}
+                    </h2>
+                    <p className="mt-1 text-sm text-grey leading-relaxed">
+                      {point.detail}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="px-5 sm:px-6 py-3.5 border-t border-line bg-paper">
+              <a
+                href="#services"
+                className="inline-flex items-center gap-2 min-h-[40px] text-sm font-medium text-ink hover:text-cobalt transition-colors duration-150"
+              >
+                <span>See services and starting prices</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-3 gap-4 sm:gap-8 mt-12 pt-8 border-t border-border-warm">
-              <div className="text-center lg:text-left">
-                <div className="text-2xl sm:text-3xl font-extrabold text-ink font-heading tabular-nums">50+</div>
-                <div className="text-[10px] sm:text-xs text-ink-subtle mt-1 uppercase tracking-wider font-semibold">Projects</div>
-              </div>
-              <div className="text-center lg:text-left">
-                <div className="text-2xl sm:text-3xl font-extrabold text-ink font-heading tabular-nums">30+</div>
-                <div className="text-[10px] sm:text-xs text-ink-subtle mt-1 uppercase tracking-wider font-semibold">Clients</div>
-              </div>
-              <div className="text-center lg:text-left">
-                <div className="text-2xl sm:text-3xl font-extrabold text-amber-warm font-heading tabular-nums">1-7</div>
-                <div className="text-[10px] sm:text-xs text-ink-subtle mt-1 uppercase tracking-wider font-semibold">Days Delivery</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right - Dashboard Mockup */}
-          <div className="relative animate-float hidden lg:block">
-            <div className="relative rounded-3xl overflow-hidden border border-border-warm bg-surface p-2 glow-strong">
-              <img
-                src={dashboardMockup}
-                alt="Business Dashboard Preview"
-                className="w-full rounded-2xl"
-              />
-            </div>
-            {/* Floating badge bottom-left */}
-            <div className="absolute -bottom-5 -left-5 card-surface rounded-2xl px-5 py-3.5 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-emerald-500/12 flex items-center justify-center">
-                <span className="text-brand text-lg font-bold">✓</span>
-              </div>
-              <div>
-                <div className="text-sm font-bold text-ink">AI-Powered</div>
-                <div className="text-xs text-ink-subtle">Smart Automation</div>
-              </div>
-            </div>
-            {/* Floating badge top-right */}
-            <div className="absolute -top-5 -right-5 card-surface rounded-2xl px-5 py-3.5">
-              <div className="text-sm font-bold text-ink flex items-center gap-1.5">
-                <span className="text-amber-warm">⚡</span> Fast Delivery
-              </div>
-              <div className="text-xs text-ink-subtle font-medium">1-7 Days</div>
-            </div>
-          </div>
+          </aside>
         </div>
       </div>
     </section>

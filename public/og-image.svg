@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F6F6F2"/>
+  <rect x="64" y="64" width="1072" height="502" rx="12" fill="#FFFFFF" stroke="#DCDDD6" stroke-width="2"/>
+  <rect x="112" y="116" width="44" height="44" rx="8" fill="#0B1020"/>
+  <path d="M123 130h22v4h-9v15h-4v-15h-9v-4z" fill="#F6F6F2"/>
+  <rect x="140" y="144" width="6" height="6" fill="#2451FF"/>
+  <text x="174" y="146" fill="#0B1020" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="600">TechSuccession</text>
+  <text x="112" y="258" fill="#0B1020" font-family="system-ui, -apple-system, sans-serif" font-size="56" font-weight="700">Software that runs your shop,</text>
+  <text x="112" y="328" fill="#0B1020" font-family="system-ui, -apple-system, sans-serif" font-size="56" font-weight="700">class or restaurant.</text>
+  <text x="112" y="402" fill="#5C6272" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="400">Websites, PWAs, Android apps, AI automation &amp; custom business software.</text>
+  <line x1="112" y1="472" x2="1088" y2="472" stroke="#DCDDD6" stroke-width="2"/>
+  <text x="112" y="518" fill="#2451FF" font-family="monospace" font-size="20" font-weight="500">hello@techsuccession.in  |  +91 95116 18005  |  9 AM to 9 PM IST</text>
+</svg>
